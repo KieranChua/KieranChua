@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  --color-obsidian: #09090b;
+  --animate-rise: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-marquee: marquee 48s linear infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5em);
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    background: var(--color-obsidian);
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  ::selection {
+    background: rgb(167 139 250 / 0.35);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cyan-400);
+    outline-offset: 3px;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* Ambient grid, fixed behind everything and faded towards the edges. */
+.ambient-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 90% 75% at 50% 0%, black 20%, transparent 80%);
+}
+
+/* Glass card with a light that follows the cursor. --spot is an RGB triplet. */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgb(255 255 255 / 0.09);
+  background: rgb(24 24 27 / 0.55);
+  backdrop-filter: blur(12px);
+  transition: border-color 0.3s;
+}
+
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.4s;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(var(--spot) / 0.16),
+    transparent 70%
+  );
+}
+
+@media (hover: hover) {
+  .spotlight:hover {
+    border-color: rgb(var(--spot) / 0.4);
+  }
+  .spotlight:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Set by <Reveal> once JavaScript is running, so content never depends on it. */
+[data-reveal] {
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  [data-reveal="hidden"] {
+    opacity: 1;
+    transform: none;
+  }
+}
